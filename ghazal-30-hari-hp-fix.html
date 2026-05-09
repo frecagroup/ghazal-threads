@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Ghazal - Konten Threads</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --gold:#C9A84C;--green:#1A3A2A;--green2:#2D5A3D;
+  --cream:#FAF7F0;--cream2:#F0EAD8;--txt:#1A1A1A;--txt2:#6A6A6A;
+}
+html,body{height:100%;overflow:hidden}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--green);color:var(--txt);display:flex;flex-direction:column}
+
+.topbar{background:rgba(0,0,0,.35);border-bottom:0.5px solid rgba(201,168,76,.2);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.tb-left{display:flex;align-items:center;gap:10px}
+.tb-arabic{font-size:26px;color:var(--gold);line-height:1}
+.tb-name{font-size:13px;color:var(--cream);letter-spacing:3px;text-transform:uppercase}
+.tb-right{text-align:right}
+.tb-day{font-size:16px;font-weight:500;color:var(--cream)}
+.tb-date{font-size:11px;color:rgba(201,168,76,.6);margin-top:1px}
+
+.day-nav{background:rgba(0,0,0,.2);border-bottom:0.5px solid rgba(201,168,76,.12);padding:8px 12px;display:flex;align-items:center;gap:6px;overflow-x:auto;flex-shrink:0;-webkit-overflow-scrolling:touch}
+.day-nav::-webkit-scrollbar{display:none}
+.day-pill{padding:5px 12px;border-radius:20px;border:0.5px solid rgba(201,168,76,.2);background:transparent;color:rgba(250,247,240,.4);font-size:12px;cursor:pointer;white-space:nowrap;flex-shrink:0;-webkit-tap-highlight-color:transparent}
+.day-pill.active{background:rgba(201,168,76,.15);border-color:rgba(201,168,76,.4);color:var(--gold)}
+.day-pill.is-today{border-color:var(--gold)}
+
+.content{flex:1;overflow-y:auto;padding:14px;-webkit-overflow-scrolling:touch}
+.content::-webkit-scrollbar{display:none}
+
+.topic-bar{background:rgba(255,255,255,.04);border:0.5px solid rgba(201,168,76,.12);border-radius:10px;padding:10px 13px;margin-bottom:14px}
+.topic-lbl{font-size:10px;color:rgba(201,168,76,.5);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:3px}
+.topic-txt{font-size:13px;color:rgba(250,247,240,.5);line-height:1.4}
+
+.post-card{background:var(--cream);border-radius:14px;overflow:hidden;margin-bottom:12px}
+.post-head{padding:10px 15px;display:flex;align-items:center;gap:9px}
+.ph-pagi{background:#FFF8E8;border-bottom:1px solid #F0E4B8}
+.ph-siang{background:#EAF4F0;border-bottom:1px solid #C5DDD4}
+.ph-malam{background:#EEF0F8;border-bottom:1px solid #C8CCE0}
+.slot-emoji{font-size:18px;line-height:1}
+.slot-lbl{font-size:13px;font-weight:500;color:var(--txt)}
+.slot-time{font-size:11px;color:var(--txt2);margin-top:1px}
+
+.post-body{padding:14px 15px;font-size:14px;line-height:1.8;color:var(--txt);white-space:pre-wrap;border-bottom:1px solid var(--cream2);user-select:text;-webkit-user-select:text}
+
+.post-foot{padding:10px 15px;background:var(--cream2);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.char-lbl{font-size:11px;color:var(--txt2)}
+
+.btn-copy{padding:10px 0;background:var(--green);color:var(--gold);border:none;border-radius:8px;font-size:13px;font-family:inherit;cursor:pointer;font-weight:500;-webkit-tap-highlight-color:transparent;width:120px;text-align:center}
+.btn-copy:active{background:var(--green2)}
+.btn-copy.ok{background:var(--green2);color:#7ED4A0}
+
+/* MODAL untuk fallback copy */
+.modal-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.7);z-index:100;align-items:flex-end;justify-content:center}
+.modal-overlay.show{display:flex}
+.modal-box{background:var(--cream);border-radius:20px 20px 0 0;padding:20px 16px 32px;width:100%;max-height:70vh;display:flex;flex-direction:column}
+.modal-title{font-size:13px;font-weight:500;color:var(--txt2);margin-bottom:10px;text-align:center}
+.modal-text{flex:1;overflow-y:auto;font-size:14px;line-height:1.8;color:var(--txt);white-space:pre-wrap;background:var(--cream2);border-radius:10px;padding:14px;margin-bottom:14px;user-select:text;-webkit-user-select:text}
+.modal-hint{font-size:12px;color:var(--txt2);text-align:center;margin-bottom:14px}
+.modal-close{width:100%;padding:13px;background:var(--green);color:var(--gold);border:none;border-radius:10px;font-size:14px;font-family:inherit;font-weight:500;cursor:pointer}
+
+.bottom-nav{background:rgba(0,0,0,.3);border-top:0.5px solid rgba(201,168,76,.15);padding:10px 14px;display:flex;gap:8px;flex-shrink:0}
+.btn-nav{flex:1;padding:12px 8px;background:rgba(255,255,255,.05);border:0.5px solid rgba(201,168,76,.2);border-radius:10px;color:var(--gold);font-size:13px;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.btn-nav:disabled{opacity:.25}
+.btn-nav-today{flex:none;padding:12px 14px;background:rgba(201,168,76,.12);border:0.5px solid rgba(201,168,76,.3);border-radius:10px;color:var(--gold);font-size:13px;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="tb-left">
+    <span class="tb-arabic">&#x063A;&#x0632;&#x0627;&#x0644;</span>
+    <div class="tb-name">Ghazal</div>
+  </div>
+  <div class="tb-right">
+    <div class="tb-day" id="tb-day">Hari 1</div>
+    <div class="tb-date" id="tb-date"></div>
+  </div>
+</div>
+
+<div class="day-nav" id="day-nav"></div>
+
+<div class="content" id="content">
+  <div class="topic-bar">
+    <div class="topic-lbl">Topik hari ini</div>
+    <div class="topic-txt" id="topic-txt"></div>
+  </div>
+  <div id="posts-wrap"></div>
+</div>
+
+<div class="bottom-nav">
+  <button class="btn-nav" id="btn-prev" onclick="goDay(currentDay-1)">&#8592; Prev</button>
+  <button class="btn-nav-today" onclick="goToday()">Hari Ini</button>
+  <button class="btn-nav" id="btn-next" onclick="goDay(currentDay+1)">Next &#8594;</button>
+</div>
+
+<!-- MODAL FALLBACK -->
+<div class="modal-overlay" id="modal" onclick="closeModal(event)">
+  <div class="modal-box">
+    <div class="modal-title">Tahan teks di bawah lalu pilih "Salin Semua"</div>
+    <div class="modal-text" id="modal-text"></div>
+    <div class="modal-hint">Tahan beberapa detik pada teks di atas untuk memilihnya</div>
+    <button class="modal-close" onclick="document.getElementById('modal').classList.remove('show')">Tutup</button>
+  </div>
+</div>
+
+<script>
+var CONTENT = [{"date": "2026-05-09", "date_display": "9 May 2026", "day": 1, "topic": "Keutamaan memakai wewangian sebelum shalat Jumat", "pillar": "sunnah-wewangian", "posts": [{"slot": "pagi", "time": "07:00", "content": "Setiap wangi yang kita kenakan bisa menjadi ibadah, jika diniatkan mengikuti sunnah Nabi.\n\nMulai hari ini dengan niat yang bersih dan aroma yang baik.\n\n#GhazalParfum #SunnahWewangian"}, {"slot": "siang", "time": "12:00", "content": "Tahukah kamu, Rasulullah SAW sangat menyukai tiga hal di dunia: wanita shalihah, wewangian, dan shalat.\n\nWewangian bukan sekadar gaya - ini bagian dari kecintaan Nabi.\n\n#GhazalParfum #CintaNabi"}, {"slot": "malam", "time": "20:00", "content": "Malam ini, sebelum tidur - sudahkah kamu merawat dirimu hari ini?\n\nWewangian bukan soal gaya. Ini soal menghormati diri dan orang sekitar kita.\n\nGhazal ada untuk menemanimu dalam setiap momen.\n\n#Ghazal #RefleksiMalam"}]}, {"date": "2026-05-10", "date_display": "10 May 2026", "day": 2, "topic": "Persiapan spiritual sebelum berangkat umroh", "pillar": "tips-umroh", "posts": [{"slot": "pagi", "time": "07:00", "content": "Rasulullah tidak pernah menolak pemberian wewangian.\n\nAda hikmah besar di balik sunnah sederhana ini - memberi aroma kebaikan untuk orang di sekitar kita.\n\n#Ghazal #SunnahNabi"}, {"slot": "siang", "time": "12:00", "content": "Sebelum ihram, jamaah dianjurkan memakai wewangian di badan - bukan di pakaian ihram.\n\nIni sunnah yang sering terlewat dalam persiapan umroh.\n\n#Ghazal #TipsUmroh"}, {"slot": "malam", "time": "20:00", "content": "Ada yang bilang: aroma adalah memori.\n\nSetiap kali mencium wangi oud, pikiran langsung terbawa ke Masjidil Haram.\n\nGhazal hadir untuk menjaga rindu itu tetap hidup.\n\n#GhazalParfum #RinduBaitullah"}]}, {"date": "2026-05-11", "date_display": "11 May 2026", "day": 3, "topic": "Parfum favorit Rasulullah SAW: musk dan oud", "pillar": "sunnah-wewangian", "posts": [{"slot": "pagi", "time": "07:00", "content": "Pagi yang berkah dimulai dari hati yang bersih dan tubuh yang harum.\n\nItu bukan kemewahan - itu sunnah.\n\n#GhazalParfum #MulaiHariDenganBaik"}, {"slot": "siang", "time": "12:00", "content": "Oud berasal dari pohon gaharu yang terluka.\n\nDari luka itulah muncul aroma paling berharga di dunia. Ada pelajaran besar di sini.\n\n#GhazalParfum #HikmahOud"}, {"slot": "malam", "time": "20:00", "content": "Perjalanan ke Baitullah dimulai jauh sebelum pesawat take off.\n\nDimulai dari niat, dari persiapan, dari aroma yang kamu pilih untuk menemani doa-doamu.\n\nGhazal, parfum untuk jiwa yang merindukan Makkah.\n\n#Ghazal #UmrohHaji"}]}, {"date": "2026-05-12", "date_display": "12 May 2026", "day": 4, "topic": "Adab memakai wewangian dalam Islam", "pillar": "edukatif-ibadah", "posts": [{"slot": "pagi", "time": "07:00", "content": "Ibn al-Qayyim berkata: wewangian adalah makanan bagi ruh.\n\nBeri ruangmu makan yang baik hari ini.\n\n#Ghazal #QuoteIslami"}, {"slot": "siang", "time": "12:00", "content": "Musk disebutkan dalam Al-Quran sebagai aroma penghuni surga (QS Al-Muthaffifin: 26).\n\nKetika kamu memakai musk, kamu sedang memakai aroma yang Allah gambarkan dalam kitab-Nya.\n\n#Ghazal #QuranFact"}, {"slot": "malam", "time": "20:00", "content": "Di ujung hari yang panjang, ada satu hal sederhana yang bisa membuat malam lebih tenang:\n\nAroma yang mengingatkan kita pada hal-hal yang suci.\n\nGhazal hadir untuk momen itu.\n\n#GhazalParfum #MomenTenang"}]}, {"date": "2026-05-13", "date_display": "13 May 2026", "day": 5, "topic": "Kenapa jamaah haji dilarang memakai parfum saat ihram", "pillar": "edukatif-ibadah", "posts": [{"slot": "pagi", "time": "07:00", "content": "Sebelum bertemu manusia, pastikan kamu harum.\nSebelum bertemu Allah, pastikan hatimu bersih.\n\nKeduanya adalah bentuk penghormatan.\n\n#GhazalParfum #Renungan"}, {"slot": "siang", "time": "12:00", "content": "Rose Taif - mawar yang tumbuh di pegunungan Makkah - adalah bahan parfum paling mahal di dunia.\n\nSatu kg minyaknya butuh 3 juta kelopak mawar untuk diproduksi.\n\n#GhazalParfum #RoseTaif"}, {"slot": "malam", "time": "20:00", "content": "Wangi yang baik adalah sedekah.\n\nKetika kamu harum, orang di sekitarmu ikut merasakannya.\n\nItu mengapa Ghazal tidak sekadar parfum - ini cara kita berbagi kebaikan.\n\n#Ghazal #SedekahAroma"}]}, {"date": "2026-05-14", "date_display": "14 May 2026", "day": 6, "topic": "Wewangian sebagai sedekah: berbagi aroma kebaikan", "pillar": "inspirasi-spiritual", "posts": [{"slot": "pagi", "time": "07:00", "content": "Wangi yang baik dimulai dari niat yang baik.\n\nHari ini, kenakan parfummu sebagai bentuk syukur atas nikmat sehat yang Allah berikan.\n\n#Ghazal #SyukurNikmat"}, {"slot": "siang", "time": "12:00", "content": "Saat memasuki Masjidil Haram, banyak jamaah merasakan aroma khas yang tak terlupakan.\n\nItu adalah campuran oud, bukhur, dan musk yang sudah menjadi identitas tanah suci selama berabad-abad.\n\n#Ghazal #MasjidilHaram"}, {"slot": "malam", "time": "20:00", "content": "Malam ini, bayangkan kamu sedang berdiri di depan Kabah.\n\nApa yang kamu rasakan? Apa yang ingin kamu sampaikan?\n\nGhazal ingin menemanimu menjaga mimpi itu tetap hidup.\n\n#GhazalParfum #MimpiKaBaitullah"}]}, {"date": "2026-05-15", "date_display": "15 May 2026", "day": 7, "topic": "Rose Taif: bunga mawar dari tanah suci Makkah", "pillar": "sunnah-wewangian", "posts": [{"slot": "pagi", "time": "07:00", "content": "Ada sunnah kecil yang besar pahalanya: memakai wewangian sebelum keluar rumah.\n\nJangan lewatkan momen ini hari ini.\n\n#GhazalParfum #SunnahHarian"}, {"slot": "siang", "time": "12:00", "content": "Attar adalah parfum murni tanpa alkohol yang sudah digunakan umat Islam sejak zaman Nabi.\n\nBerbeda dengan parfum modern, attar tidak menguap cepat dan lebih menempel di kulit.\n\n#GhazalParfum #Attar"}, {"slot": "malam", "time": "20:00", "content": "Setiap malam adalah kesempatan untuk mempersiapkan diri menjadi lebih baik esok hari.\n\nTermasuk mempersiapkan aroma terbaik untuk beribadah.\n\nGhazal, untuk versi terbaik dirimu.\n\n#Ghazal #SelfImprovement"}]}, {"date": "2026-05-16", "date_display": "16 May 2026", "day": 8, "topic": "Tips memilih parfum untuk perjalanan umroh", "pillar": "tips-umroh", "posts": [{"slot": "pagi", "time": "07:00", "content": "Aroma yang baik adalah cerminan jiwa yang bersih.\n\nMulai hari ini dengan keduanya.\n\n#Ghazal #PagiHari"}, {"slot": "siang", "time": "12:00", "content": "Tips memakai parfum agar tahan lama:\n- Aplikasikan ke titik nadi (pergelangan, leher, belakang telinga)\n- Pakai setelah mandi saat kulit masih lembab\n- Jangan digosok setelah disemprot\n\n#Ghazal #TipsParfum"}, {"slot": "malam", "time": "20:00", "content": "Kata para tetua: pilih parfummu dengan hati, bukan hanya hidung.\n\nKarena parfum yang baik mencerminkan siapa kamu sesungguhnya.\n\nGhazal hadir untuk yang memilih dengan hati.\n\n#GhazalParfum #PilihDenganHati"}]}, {"date": "2026-05-17", "date_display": "17 May 2026", "day": 9, "topic": "Oud: kayu surga yang disukai para ulama", "pillar": "edukatif-ibadah", "posts": [{"slot": "pagi", "time": "07:00", "content": "Setiap tetes parfum yang kamu kenakan bisa jadi pengingat - bahwa kamu adalah umat Nabi yang mencintai kebersihan dan keindahan.\n\n#GhazalParfum #IdentitasMuslim"}, {"slot": "siang", "time": "12:00", "content": "Perbedaan parfum Arab dan Barat:\n- Arab: berbasis minyak, tanpa alkohol, lebih kuat dan tahan lama\n- Barat: berbasis alkohol, lebih ringan, cepat menguap\n\nKeduanya indah, tapi Arab punya tradisi 1400 tahun.\n\n#GhazalParfum #EduksiParfum"}, {"slot": "malam", "time": "20:00", "content": "Ada tiga hal yang membuat rumah terasa lebih hidup: cahaya yang cukup, tawa keluarga, dan aroma yang wangi.\n\nGhazal untuk rumah dan hati yang selalu wangi.\n\n#Ghazal #HangatRumah"}]}, {"date": "2026-05-18", "date_display": "18 May 2026", "day": 10, "topic": "Memakai wewangian saat membaca Al-Quran", "pillar": "inspirasi-spiritual", "posts": [{"slot": "pagi", "time": "07:00", "content": "Hari baru, niat baru, aroma baru.\n\nSemoga hari ini penuh berkah dan setiap langkahmu diiringi kebaikan.\n\n#Ghazal #SemangatPagi"}, {"slot": "siang", "time": "12:00", "content": "Sebelum berangkat umroh, ini yang sering dilupakan:\n\nMemakai wewangian terbaik saat hendak beribadah adalah bentuk penghormatan kepada Allah dan sesama jamaah.\n\n#Ghazal #PersiapanUmroh"}, {"slot": "malam", "time": "20:00", "content": "Sebelum tidur, semprotkan sedikit parfum favoritmu.\n\nBukan untuk siapa-siapa - tapi sebagai pengingat bahwa hari ini kamu sudah berusaha menjadi yang terbaik.\n\nGhazal menemanimu.\n\n#GhazalParfum #MalamBerkah"}]}, {"date": "2026-05-19", "date_display": "19 May 2026", "day": 11, "topic": "Sejarah wewangian dalam peradaban Islam", "pillar": "edukatif-ibadah", "posts": [{"slot": "pagi", "time": "07:00", "content": "Setiap wangi yang kita kenakan bisa menjadi ibadah, jika diniatkan mengikuti sunnah Nabi.\n\nMulai hari ini dengan niat yang bersih dan aroma yang baik.\n\n#GhazalParfum #SunnahWewangian"}, {"slot": "siang", "time": "12:00", "content": "Tahukah kamu, Rasulullah SAW sangat menyukai tiga hal di dunia: wanita shalihah, wewangian, dan shalat.\n\nWewangian bukan sekadar gaya - ini bagian dari kecintaan Nabi.\n\n#GhazalParfum #CintaNabi"}, {"slot": "malam", "time": "20:00", "content": "Malam ini, sebelum tidur - sudahkah kamu merawat dirimu hari ini?\n\nWewangian bukan soal gaya. Ini soal menghormati diri dan orang sekitar kita.\n\nGhazal ada untuk menemanimu dalam setiap momen.\n\n#Ghazal #RefleksiMalam"}]}, {"date": "2026-05-20", "date_display": "20 May 2026", "day": 12, "topic": "Musk: aroma yang disebutkan dalam Al-Quran", "pillar": "sunnah-wewangian", "posts": [{"slot": "pagi", "time": "07:00", "content": "Rasulullah tidak pernah menolak pemberian wewangian.\n\nAda hikmah besar di balik sunnah sederhana ini - memberi aroma kebaikan untuk orang di sekitar kita.\n\n#Ghazal #SunnahNabi"}, {"slot": "siang", "time": "12:00", "content": "Sebelum ihram, jamaah dianjurkan memakai wewangian di badan - bukan di pakaian ihram.\n\nIni sunnah yang sering terlewat dalam persiapan umroh.\n\n#Ghazal #TipsUmroh"}, {"slot": "malam", "time": "20:00", "content": "Ada yang bilang: aroma adalah memori.\n\nSetiap kali mencium wangi oud, pikiran langsung terbawa ke Masjidil Haram.\n\nGhazal hadir untuk menjaga rindu itu tetap hidup.\n\n#GhazalParfum #RinduBaitullah"}]}, {"date": "2026-05-21", "date_display": "21 May 2026", "day": 13, "topic": "Persiapan ihram yang sering dilupakan calon jamaah", "pillar": "tips-umroh", "posts": [{"slot": "pagi", "time": "07:00", "content": "Pagi yang berkah dimulai dari hati yang bersih dan tubuh yang harum.\n\nItu bukan kemewahan - itu sunnah.\n\n#GhazalParfum #MulaiHariDenganBaik"}, {"slot": "siang", "time": "12:00", "content": "Oud berasal dari pohon gaharu yang terluka.\n\nDari luka itulah muncul aroma paling berharga di dunia. Ada pelajaran besar di sini.\n\n#GhazalParfum #HikmahOud"}, {"slot": "malam", "time": "20:00", "content": "Perjalanan ke Baitullah dimulai jauh sebelum pesawat take off.\n\nDimulai dari niat, dari persiapan, dari aroma yang kamu pilih untuk menemani doa-doamu.\n\nGhazal, parfum untuk jiwa yang merindukan Makkah.\n\n#Ghazal #UmrohHaji"}]}, {"date": "2026-05-22", "date_display": "22 May 2026", "day": 14, "topic": "Wewangian dan ingatan: aroma yang membawa kita ke Makkah", "pillar": "inspirasi-spiritual", "posts": [{"slot": "pagi", "time": "07:00", "content": "Ibn al-Qayyim berkata: wewangian adalah makanan bagi ruh.\n\nBeri ruangmu makan yang baik hari ini.\n\n#Ghazal #QuoteIslami"}, {"slot": "siang", "time": "12:00", "content": "Musk disebutkan dalam Al-Quran sebagai aroma penghuni surga (QS Al-Muthaffifin: 26).\n\nKetika kamu memakai musk, kamu sedang memakai aroma yang Allah gambarkan dalam kitab-Nya.\n\n#Ghazal #QuranFact"}, {"slot": "malam", "time": "20:00", "content": "Di ujung hari yang panjang, ada satu hal sederhana yang bisa membuat malam lebih tenang:\n\nAroma yang mengingatkan kita pada hal-hal yang suci.\n\nGhazal hadir untuk momen itu.\n\n#GhazalParfum #MomenTenang"}]}, {"date": "2026-05-23", "date_display": "23 May 2026", "day": 15, "topic": "Amber: kehangatan dari bumi Timur Tengah", "pillar": "edukatif-ibadah", "posts": [{"slot": "pagi", "time": "07:00", "content": "Sebelum bertemu manusia, pastikan kamu harum.\nSebelum bertemu Allah, pastikan hatimu bersih.\n\nKeduanya adalah bentuk penghormatan.\n\n#GhazalParfum #Renungan"}, {"slot": "siang", "time": "12:00", "content": "Rose Taif - mawar yang tumbuh di pegunungan Makkah - adalah bahan parfum paling mahal di dunia.\n\nSatu kg minyaknya butuh 3 juta kelopak mawar untuk diproduksi.\n\n#GhazalParfum #RoseTaif"}, {"slot": "malam", "time": "20:00", "content": "Wangi yang baik adalah sedekah.\n\nKetika kamu harum, orang di sekitarmu ikut merasakannya.\n\nItu mengapa Ghazal tidak sekadar parfum - ini cara kita berbagi kebaikan.\n\n#Ghazal #SedekahAroma"}]}, {"date": "2026-05-24", "date_display": "24 May 2026", "day": 16, "topic": "Sunnah memakai wewangian di hari Jumat", "pillar": "sunnah-wewangian", "posts": [{"slot": "pagi", "time": "07:00", "content": "Wangi yang baik dimulai dari niat yang baik.\n\nHari ini, kenakan parfummu sebagai bentuk syukur atas nikmat sehat yang Allah berikan.\n\n#Ghazal #SyukurNikmat"}, {"slot": "siang", "time": "12:00", "content": "Saat memasuki Masjidil Haram, banyak jamaah merasakan aroma khas yang tak terlupakan.\n\nItu adalah campuran oud, bukhur, dan musk yang sudah menjadi identitas tanah suci selama berabad-abad.\n\n#Ghazal #MasjidilHaram"}, {"slot": "malam", "time": "20:00", "content": "Malam ini, bayangkan kamu sedang berdiri di depan Kabah.\n\nApa yang kamu rasakan? Apa yang ingin kamu sampaikan?\n\nGhazal ingin menemanimu menjaga mimpi itu tetap hidup.\n\n#GhazalParfum #MimpiKaBaitullah"}]}, {"date": "2026-05-25", "date_display": "25 May 2026", "day": 17, "topic": "Doa sebelum memakai wewangian", "pillar": "edukatif-ibadah", "posts": [{"slot": "pagi", "time": "07:00", "content": "Ada sunnah kecil yang besar pahalanya: memakai wewangian sebelum keluar rumah.\n\nJangan lewatkan momen ini hari ini.\n\n#GhazalParfum #SunnahHarian"}, {"slot": "siang", "time": "12:00", "content": "Attar adalah parfum murni tanpa alkohol yang sudah digunakan umat Islam sejak zaman Nabi.\n\nBerbeda dengan parfum modern, attar tidak menguap cepat dan lebih menempel di kulit.\n\n#GhazalParfum #Attar"}, {"slot": "malam", "time": "20:00", "content": "Setiap malam adalah kesempatan untuk mempersiapkan diri menjadi lebih baik esok hari.\n\nTermasuk mempersiapkan aroma terbaik untuk beribadah.\n\nGhazal, untuk versi terbaik dirimu.\n\n#Ghazal #SelfImprovement"}]}, {"date": "2026-05-26", "date_display": "26 May 2026", "day": 18, "topic": "Oleh-oleh parfum dari tanah suci: mana yang terbaik", "pillar": "tips-umroh", "posts": [{"slot": "pagi", "time": "07:00", "content": "Aroma yang baik adalah cerminan jiwa yang bersih.\n\nMulai hari ini dengan keduanya.\n\n#Ghazal #PagiHari"}, {"slot": "siang", "time": "12:00", "content": "Tips memakai parfum agar tahan lama:\n- Aplikasikan ke titik nadi (pergelangan, leher, belakang telinga)\n- Pakai setelah mandi saat kulit masih lembab\n- Jangan digosok setelah disemprot\n\n#Ghazal #TipsParfum"}, {"slot": "malam", "time": "20:00", "content": "Kata para tetua: pilih parfummu dengan hati, bukan hanya hidung.\n\nKarena parfum yang baik mencerminkan siapa kamu sesungguhnya.\n\nGhazal hadir untuk yang memilih dengan hati.\n\n#GhazalParfum #PilihDenganHati"}]}, {"date": "2026-05-27", "date_display": "27 May 2026", "day": 19, "topic": "Wewangian dalam Al-Quran dan Hadits", "pillar": "edukatif-ibadah", "posts": [{"slot": "pagi", "time": "07:00", "content": "Setiap tetes parfum yang kamu kenakan bisa jadi pengingat - bahwa kamu adalah umat Nabi yang mencintai kebersihan dan keindahan.\n\n#GhazalParfum #IdentitasMuslim"}, {"slot": "siang", "time": "12:00", "content": "Perbedaan parfum Arab dan Barat:\n- Arab: berbasis minyak, tanpa alkohol, lebih kuat dan tahan lama\n- Barat: berbasis alkohol, lebih ringan, cepat menguap\n\nKeduanya indah, tapi Arab punya tradisi 1400 tahun.\n\n#GhazalParfum #EduksiParfum"}, {"slot": "malam", "time": "20:00", "content": "Ada tiga hal yang membuat rumah terasa lebih hidup: cahaya yang cukup, tawa keluarga, dan aroma yang wangi.\n\nGhazal untuk rumah dan hati yang selalu wangi.\n\n#Ghazal #HangatRumah"}]}, {"date": "2026-05-28", "date_display": "28 May 2026", "day": 20, "topic": "Kenapa aroma oud selalu mengingatkan kita pada Masjidil Haram", "pillar": "inspirasi-spiritual", "posts": [{"slot": "pagi", "time": "07:00", "content": "Hari baru, niat baru, aroma baru.\n\nSemoga hari ini penuh berkah dan setiap langkahmu diiringi kebaikan.\n\n#Ghazal #SemangatPagi"}, {"slot": "siang", "time": "12:00", "content": "Sebelum berangkat umroh, ini yang sering dilupakan:\n\nMemakai wewangian terbaik saat hendak beribadah adalah bentuk penghormatan kepada Allah dan sesama jamaah.\n\n#Ghazal #PersiapanUmroh"}, {"slot": "malam", "time": "20:00", "content": "Sebelum tidur, semprotkan sedikit parfum favoritmu.\n\nBukan untuk siapa-siapa - tapi sebagai pengingat bahwa hari ini kamu sudah berusaha menjadi yang terbaik.\n\nGhazal menemanimu.\n\n#GhazalParfum #MalamBerkah"}]}, {"date": "2026-05-29", "date_display": "29 May 2026", "day": 21, "topic": "Tips merawat parfum agar tahan lama", "pillar": "tips-umroh", "posts": [{"slot": "pagi", "time": "07:00", "content": "Setiap wangi yang kita kenakan bisa menjadi ibadah, jika diniatkan mengikuti sunnah Nabi.\n\nMulai hari ini dengan niat yang bersih dan aroma yang baik.\n\n#GhazalParfum #SunnahWewangian"}, {"slot": "siang", "time": "12:00", "content": "Tahukah kamu, Rasulullah SAW sangat menyukai tiga hal di dunia: wanita shalihah, wewangian, dan shalat.\n\nWewangian bukan sekadar gaya - ini bagian dari kecintaan Nabi.\n\n#GhazalParfum #CintaNabi"}, {"slot": "malam", "time": "20:00", "content": "Malam ini, sebelum tidur - sudahkah kamu merawat dirimu hari ini?\n\nWewangian bukan soal gaya. Ini soal menghormati diri dan orang sekitar kita.\n\nGhazal ada untuk menemanimu dalam setiap momen.\n\n#Ghazal #RefleksiMalam"}]}, {"date": "2026-05-30", "date_display": "30 May 2026", "day": 22, "topic": "Wewangian sebagai bentuk syukur atas nikmat Allah", "pillar": "inspirasi-spiritual", "posts": [{"slot": "pagi", "time": "07:00", "content": "Rasulullah tidak pernah menolak pemberian wewangian.\n\nAda hikmah besar di balik sunnah sederhana ini - memberi aroma kebaikan untuk orang di sekitar kita.\n\n#Ghazal #SunnahNabi"}, {"slot": "siang", "time": "12:00", "content": "Sebelum ihram, jamaah dianjurkan memakai wewangian di badan - bukan di pakaian ihram.\n\nIni sunnah yang sering terlewat dalam persiapan umroh.\n\n#Ghazal #TipsUmroh"}, {"slot": "malam", "time": "20:00", "content": "Ada yang bilang: aroma adalah memori.\n\nSetiap kali mencium wangi oud, pikiran langsung terbawa ke Masjidil Haram.\n\nGhazal hadir untuk menjaga rindu itu tetap hidup.\n\n#GhazalParfum #RinduBaitullah"}]}, {"date": "2026-05-31", "date_display": "31 May 2026", "day": 23, "topic": "Perbedaan parfum Arab dan parfum Barat", "pillar": "edukatif-ibadah", "posts": [{"slot": "pagi", "time": "07:00", "content": "Pagi yang berkah dimulai dari hati yang bersih dan tubuh yang harum.\n\nItu bukan kemewahan - itu sunnah.\n\n#GhazalParfum #MulaiHariDenganBaik"}, {"slot": "siang", "time": "12:00", "content": "Oud berasal dari pohon gaharu yang terluka.\n\nDari luka itulah muncul aroma paling berharga di dunia. Ada pelajaran besar di sini.\n\n#GhazalParfum #HikmahOud"}, {"slot": "malam", "time": "20:00", "content": "Perjalanan ke Baitullah dimulai jauh sebelum pesawat take off.\n\nDimulai dari niat, dari persiapan, dari aroma yang kamu pilih untuk menemani doa-doamu.\n\nGhazal, parfum untuk jiwa yang merindukan Makkah.\n\n#Ghazal #UmrohHaji"}]}, {"date": "2026-06-01", "date_display": "1 June 2026", "day": 24, "topic": "Memakai wewangian saat menghadiri majelis ilmu", "pillar": "sunnah-wewangian", "posts": [{"slot": "pagi", "time": "07:00", "content": "Ibn al-Qayyim berkata: wewangian adalah makanan bagi ruh.\n\nBeri ruangmu makan yang baik hari ini.\n\n#Ghazal #QuoteIslami"}, {"slot": "siang", "time": "12:00", "content": "Musk disebutkan dalam Al-Quran sebagai aroma penghuni surga (QS Al-Muthaffifin: 26).\n\nKetika kamu memakai musk, kamu sedang memakai aroma yang Allah gambarkan dalam kitab-Nya.\n\n#Ghazal #QuranFact"}, {"slot": "malam", "time": "20:00", "content": "Di ujung hari yang panjang, ada satu hal sederhana yang bisa membuat malam lebih tenang:\n\nAroma yang mengingatkan kita pada hal-hal yang suci.\n\nGhazal hadir untuk momen itu.\n\n#GhazalParfum #MomenTenang"}]}, {"date": "2026-06-02", "date_display": "2 June 2026", "day": 25, "topic": "Rindu Baitullah: aroma yang menjaga kerinduan", "pillar": "inspirasi-spiritual", "posts": [{"slot": "pagi", "time": "07:00", "content": "Sebelum bertemu manusia, pastikan kamu harum.\nSebelum bertemu Allah, pastikan hatimu bersih.\n\nKeduanya adalah bentuk penghormatan.\n\n#GhazalParfum #Renungan"}, {"slot": "siang", "time": "12:00", "content": "Rose Taif - mawar yang tumbuh di pegunungan Makkah - adalah bahan parfum paling mahal di dunia.\n\nSatu kg minyaknya butuh 3 juta kelopak mawar untuk diproduksi.\n\n#GhazalParfum #RoseTaif"}, {"slot": "malam", "time": "20:00", "content": "Wangi yang baik adalah sedekah.\n\nKetika kamu harum, orang di sekitarmu ikut merasakannya.\n\nItu mengapa Ghazal tidak sekadar parfum - ini cara kita berbagi kebaikan.\n\n#Ghazal #SedekahAroma"}]}, {"date": "2026-06-03", "date_display": "3 June 2026", "day": 26, "topic": "Attar: parfum murni tanpa alkohol dalam tradisi Islam", "pillar": "edukatif-ibadah", "posts": [{"slot": "pagi", "time": "07:00", "content": "Wangi yang baik dimulai dari niat yang baik.\n\nHari ini, kenakan parfummu sebagai bentuk syukur atas nikmat sehat yang Allah berikan.\n\n#Ghazal #SyukurNikmat"}, {"slot": "siang", "time": "12:00", "content": "Saat memasuki Masjidil Haram, banyak jamaah merasakan aroma khas yang tak terlupakan.\n\nItu adalah campuran oud, bukhur, dan musk yang sudah menjadi identitas tanah suci selama berabad-abad.\n\n#Ghazal #MasjidilHaram"}, {"slot": "malam", "time": "20:00", "content": "Malam ini, bayangkan kamu sedang berdiri di depan Kabah.\n\nApa yang kamu rasakan? Apa yang ingin kamu sampaikan?\n\nGhazal ingin menemanimu menjaga mimpi itu tetap hidup.\n\n#GhazalParfum #MimpiKaBaitullah"}]}, {"date": "2026-06-04", "date_display": "4 June 2026", "day": 27, "topic": "Persiapan 3 bulan sebelum berangkat umroh", "pillar": "tips-umroh", "posts": [{"slot": "pagi", "time": "07:00", "content": "Ada sunnah kecil yang besar pahalanya: memakai wewangian sebelum keluar rumah.\n\nJangan lewatkan momen ini hari ini.\n\n#GhazalParfum #SunnahHarian"}, {"slot": "siang", "time": "12:00", "content": "Attar adalah parfum murni tanpa alkohol yang sudah digunakan umat Islam sejak zaman Nabi.\n\nBerbeda dengan parfum modern, attar tidak menguap cepat dan lebih menempel di kulit.\n\n#GhazalParfum #Attar"}, {"slot": "malam", "time": "20:00", "content": "Setiap malam adalah kesempatan untuk mempersiapkan diri menjadi lebih baik esok hari.\n\nTermasuk mempersiapkan aroma terbaik untuk beribadah.\n\nGhazal, untuk versi terbaik dirimu.\n\n#Ghazal #SelfImprovement"}]}, {"date": "2026-06-05", "date_display": "5 June 2026", "day": 28, "topic": "Wewangian sebagai hadiah terbaik untuk orang tersayang", "pillar": "inspirasi-spiritual", "posts": [{"slot": "pagi", "time": "07:00", "content": "Aroma yang baik adalah cerminan jiwa yang bersih.\n\nMulai hari ini dengan keduanya.\n\n#Ghazal #PagiHari"}, {"slot": "siang", "time": "12:00", "content": "Tips memakai parfum agar tahan lama:\n- Aplikasikan ke titik nadi (pergelangan, leher, belakang telinga)\n- Pakai setelah mandi saat kulit masih lembab\n- Jangan digosok setelah disemprot\n\n#Ghazal #TipsParfum"}, {"slot": "malam", "time": "20:00", "content": "Kata para tetua: pilih parfummu dengan hati, bukan hanya hidung.\n\nKarena parfum yang baik mencerminkan siapa kamu sesungguhnya.\n\nGhazal hadir untuk yang memilih dengan hati.\n\n#GhazalParfum #PilihDenganHati"}]}, {"date": "2026-06-06", "date_display": "6 June 2026", "day": 29, "topic": "Sunnah memakai wewangian di masjid", "pillar": "sunnah-wewangian", "posts": [{"slot": "pagi", "time": "07:00", "content": "Setiap tetes parfum yang kamu kenakan bisa jadi pengingat - bahwa kamu adalah umat Nabi yang mencintai kebersihan dan keindahan.\n\n#GhazalParfum #IdentitasMuslim"}, {"slot": "siang", "time": "12:00", "content": "Perbedaan parfum Arab dan Barat:\n- Arab: berbasis minyak, tanpa alkohol, lebih kuat dan tahan lama\n- Barat: berbasis alkohol, lebih ringan, cepat menguap\n\nKeduanya indah, tapi Arab punya tradisi 1400 tahun.\n\n#GhazalParfum #EduksiParfum"}, {"slot": "malam", "time": "20:00", "content": "Ada tiga hal yang membuat rumah terasa lebih hidup: cahaya yang cukup, tawa keluarga, dan aroma yang wangi.\n\nGhazal untuk rumah dan hati yang selalu wangi.\n\n#Ghazal #HangatRumah"}]}, {"date": "2026-06-07", "date_display": "7 June 2026", "day": 30, "topic": "Ghazal: menemani setiap langkah perjalanan menuju Baitullah", "pillar": "brand-story", "posts": [{"slot": "pagi", "time": "07:00", "content": "Hari baru, niat baru, aroma baru.\n\nSemoga hari ini penuh berkah dan setiap langkahmu diiringi kebaikan.\n\n#Ghazal #SemangatPagi"}, {"slot": "siang", "time": "12:00", "content": "Sebelum berangkat umroh, ini yang sering dilupakan:\n\nMemakai wewangian terbaik saat hendak beribadah adalah bentuk penghormatan kepada Allah dan sesama jamaah.\n\n#Ghazal #PersiapanUmroh"}, {"slot": "malam", "time": "20:00", "content": "Sebelum tidur, semprotkan sedikit parfum favoritmu.\n\nBukan untuk siapa-siapa - tapi sebagai pengingat bahwa hari ini kamu sudah berusaha menjadi yang terbaik.\n\nGhazal menemanimu.\n\n#GhazalParfum #MalamBerkah"}]}];
+var currentDay = 0;
+var todayStr = new Date().toISOString().split("T")[0];
+
+var slotCfg = {
+  "pagi":  {emoji:"🌅", label:"Pagi",  cls:"ph-pagi"},
+  "siang": {emoji:"☀️", label:"Siang", cls:"ph-siang"},
+  "malam": {emoji:"🌙", label:"Malam", cls:"ph-malam"}
+};
+
+function buildDayNav() {
+  var nav = document.getElementById("day-nav");
+  nav.innerHTML = "";
+  for (var i = 0; i < CONTENT.length; i++) {
+    var d = CONTENT[i];
+    var isToday = d.date === todayStr;
+    var el = document.createElement("button");
+    el.className = "day-pill" + (i === currentDay ? " active" : "") + (isToday ? " is-today" : "");
+    el.textContent = isToday ? "Hari ini" : ("H" + d.day);
+    el.onclick = (function(idx){ return function(){ goDay(idx); }; })(i);
+    nav.appendChild(el);
+  }
+  var pills = nav.querySelectorAll(".day-pill");
+  if (pills[currentDay]) pills[currentDay].scrollIntoView({inline:"center", behavior:"smooth"});
+}
+
+function showDay(idx) {
+  var d = CONTENT[idx];
+  document.getElementById("tb-day").textContent = "Hari " + d.day + (d.date === todayStr ? " - Hari Ini" : "");
+  document.getElementById("tb-date").textContent = d.date_display;
+  document.getElementById("topic-txt").textContent = d.topic;
+
+  var wrap = document.getElementById("posts-wrap");
+  wrap.innerHTML = "";
+
+  for (var pi = 0; pi < d.posts.length; pi++) {
+    var p = d.posts[pi];
+    var cfg = slotCfg[p.slot] || slotCfg["pagi"];
+    var bodyId = "pb-" + idx + "-" + pi;
+    var btnId = "btn-" + idx + "-" + pi;
+    var txt = p.content;
+
+    var card = document.createElement("div");
+    card.className = "post-card";
+    card.innerHTML =
+      "<div class=\"post-head " + cfg.cls + "\">" +
+        "<span class=\"slot-emoji\">" + cfg.emoji + "</span>" +
+        "<div><div class=\"slot-lbl\">" + cfg.label + "</div><div class=\"slot-time\">" + p.time + " WIB</div></div>" +
+      "</div>" +
+      "<div class=\"post-body\" id=\"" + bodyId + "\">" + escHtml(txt) + "</div>" +
+      "<div class=\"post-foot\">" +
+        "<span class=\"char-lbl\">" + txt.length + " karakter</span>" +
+        "<button class=\"btn-copy\" id=\"" + btnId + "\" onclick=\"copyPost('" + bodyId + "','" + btnId + "')\">Salin</button>" +
+      "</div>";
+    wrap.appendChild(card);
+  }
+
+  document.getElementById("btn-prev").disabled = idx === 0;
+  document.getElementById("btn-next").disabled = idx === CONTENT.length - 1;
+  document.getElementById("content").scrollTop = 0;
+}
+
+function goDay(idx) {
+  if (idx < 0 || idx >= CONTENT.length) return;
+  currentDay = idx;
+  buildDayNav();
+  showDay(idx);
+}
+
+function goToday() {
+  for (var i = 0; i < CONTENT.length; i++) {
+    if (CONTENT[i].date === todayStr) { goDay(i); return; }
+  }
+  goDay(0);
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+function copyPost(bodyId, btnId) {
+  var text = document.getElementById(bodyId).innerText;
+  var btn = document.getElementById(btnId);
+
+  // Coba clipboard API dulu
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function() {
+      flashOk(btn);
+    }).catch(function() {
+      showModal(text);
+    });
+    return;
+  }
+
+  // Fallback: execCommand
+  var ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed";
+  ta.style.top = "0";
+  ta.style.left = "0";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  try {
+    var ok = document.execCommand("copy");
+    if (ok) { flashOk(btn); }
+    else { showModal(text); }
+  } catch(e) {
+    showModal(text);
+  }
+  document.body.removeChild(ta);
+}
+
+function flashOk(btn) {
+  btn.textContent = "Tersalin!";
+  btn.classList.add("ok");
+  setTimeout(function() {
+    btn.textContent = "Salin";
+    btn.classList.remove("ok");
+  }, 2000);
+}
+
+function showModal(text) {
+  document.getElementById("modal-text").textContent = text;
+  document.getElementById("modal").classList.add("show");
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById("modal")) {
+    document.getElementById("modal").classList.remove("show");
+  }
+}
+
+goToday();
+setTimeout(function() {
+  var pills = document.querySelectorAll(".day-pill");
+  var ti = currentDay;
+  if (pills[ti]) pills[ti].scrollIntoView({inline:"center"});
+}, 150);
+</script>
+</body>
+</html>
